@@ -75,6 +75,14 @@
 
 ---
 
+## 8.示例：
+
+![image-20261212183122774](C:\Users\wangchang\AppData\Roaming\Typora\typora-user-images\image-20261212183122774.png)
+
+![image-20261212183128733](C:\Users\wangchang\AppData\Roaming\Typora\typora-user-images\image-20261212183128733.png)
+
+![image-20261212183133299](C:\Users\wangchang\AppData\Roaming\Typora\typora-user-images\image-20261212183133299.png)
+
 ## 系统架构
 
 ```mermaid
