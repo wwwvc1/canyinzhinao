@@ -632,10 +632,10 @@ export function StoreMapView({
             ))}
           </div>
 
-          {/* Main Split: Interactive Map (Left) + Selected Profile & Store List (Right) */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          {/* Main Split: Interactive Map (Left) + Equal-Height Selected Store Profile (Right) */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
             {/* Left Map Panel */}
-            <section className="xl:col-span-7 glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <section className="xl:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 h-full">
               <div className="row between wrap">
                 <div>
                   <h2 style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -712,175 +712,176 @@ export function StoreMapView({
               </div>
             </section>
 
-            {/* Right Sidebar: Selected Store Card + Ranking List */}
-            <aside className="xl:col-span-5 flex flex-col gap-5">
-              {/* Selected Store Profile Card */}
-              <section className="glass-panel rounded-2xl p-5 flex flex-col gap-4">
+            {/* Right Sidebar: Selected Store Profile Card (equal height with Map) */}
+            <aside className="xl:col-span-5 flex flex-col">
+              <section className="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 h-full">
                 {selectedPoint ? (
                   <>
-                    <div className="row between wrap" style={{ alignItems: "flex-start" }}>
-                      <div>
-                        <div className="row" style={{ gap: 8, marginBottom: 4 }}>
-                          <span className="badge font-mono">
-                            {selectedPoint.store_code}
-                          </span>
-                          <Badge
-                            tone={
-                              HEALTH_META[selectedPoint.health_level].badgeTone
-                            }
-                          >
-                            {selectedPoint.health_label}
-                          </Badge>
-                          <Badge>
-                            {selectedPoint.status === "open"
-                              ? "正常营业"
-                              : selectedPoint.status}
-                          </Badge>
+                    <div className="flex flex-col gap-4">
+                      <div className="row between wrap" style={{ alignItems: "flex-start" }}>
+                        <div>
+                          <div className="row" style={{ gap: 8, marginBottom: 4 }}>
+                            <span className="badge font-mono">
+                              {selectedPoint.store_code}
+                            </span>
+                            <Badge
+                              tone={
+                                HEALTH_META[selectedPoint.health_level].badgeTone
+                              }
+                            >
+                              {selectedPoint.health_label}
+                            </Badge>
+                            <Badge>
+                              {selectedPoint.status === "open"
+                                ? "正常营业"
+                                : selectedPoint.status}
+                            </Badge>
+                          </div>
+                          <h2 style={{ fontSize: 22, marginTop: 6 }}>
+                            {selectedPoint.store_name}
+                          </h2>
+                          <small>
+                            {selectedPoint.region_name} · {selectedPoint.city}
+                          </small>
                         </div>
-                        <h2 style={{ fontSize: 20, marginTop: 4 }}>
-                          {selectedPoint.store_name}
-                        </h2>
-                        <small>
-                          {selectedPoint.region_name} · {selectedPoint.city}
-                        </small>
-                      </div>
-                      <div
-                        style={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: 12,
-                          display: "grid",
-                          placeItems: "center",
-                          background: `${selectedPoint.health_color}1A`,
-                          color: selectedPoint.health_color,
-                          border: `1px solid ${selectedPoint.health_color}55`,
-                        }}
-                      >
-                        <MapPin size={20} />
-                      </div>
-                    </div>
-
-                    <div
-                      style={{
-                        padding: "10px 12px",
-                        borderRadius: 12,
-                        background: "var(--surface-low)",
-                        border: "1px solid var(--border)",
-                        fontSize: 12,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 6,
-                      }}
-                    >
-                      <div className="row between wrap">
-                        <span className="muted">门店地址</span>
-                        <span style={{ fontWeight: 500 }}>
-                          {selectedPoint.address}
-                        </span>
-                      </div>
-                      <div className="row between wrap">
-                        <span className="muted">地理坐标</span>
-                        <span className="font-mono">
-                          {selectedPoint.longitude.toFixed(4)}°E,{" "}
-                          {selectedPoint.latitude.toFixed(4)}°N
-                        </span>
-                      </div>
-                      <div className="row between wrap">
-                        <span className="muted" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <UserCheck size={13} /> 负责店长 / 区域经理
-                        </span>
-                        <span style={{ fontWeight: 500 }}>
-                          {selectedPoint.manager_name ?? "待分配"} ·{" "}
-                          {selectedPoint.region_manager_name ?? "待分配"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {[
-                        {
-                          label: `近 ${days} 天营收`,
-                          value: money(selectedPoint.period_revenue),
-                        },
-                        {
-                          label: "今日营收",
-                          value: money(selectedPoint.today_revenue),
-                        },
-                        {
-                          label: "平均客单价",
-                          value: money(selectedPoint.avg_ticket),
-                        },
-                        {
-                          label: `近 ${days} 天订单`,
-                          value: `${number(selectedPoint.period_orders)} 单`,
-                        },
-                        {
-                          label: "综合损耗率",
-                          value: `${selectedPoint.loss_rate_pct}%`,
-                          color: selectedPoint.health_color,
-                        },
-                        {
-                          label: "近 3 日预警",
-                          value: `${selectedPoint.alert_count} 项`,
-                          color:
-                            selectedPoint.alert_count > 0
-                              ? selectedPoint.health_color
-                              : undefined,
-                        },
-                      ].map((m) => (
                         <div
-                          key={m.label}
                           style={{
-                            padding: "10px 11px",
-                            borderRadius: 11,
-                            background: "var(--surface)",
-                            border: "1px solid var(--border)",
+                            width: 42,
+                            height: 42,
+                            borderRadius: 12,
+                            display: "grid",
+                            placeItems: "center",
+                            background: `${selectedPoint.health_color}1A`,
+                            color: selectedPoint.health_color,
+                            border: `1px solid ${selectedPoint.health_color}55`,
                           }}
                         >
-                          <small style={{ display: "block", fontSize: 11 }}>
-                            {m.label}
-                          </small>
-                          <strong
-                            className="font-mono"
+                          <MapPin size={20} />
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          padding: "12px 14px",
+                          borderRadius: 12,
+                          background: "var(--surface-low)",
+                          border: "1px solid var(--border)",
+                          fontSize: 12,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 8,
+                        }}
+                      >
+                        <div className="row between wrap">
+                          <span className="muted">门店地址</span>
+                          <span style={{ fontWeight: 500 }}>
+                            {selectedPoint.address}
+                          </span>
+                        </div>
+                        <div className="row between wrap">
+                          <span className="muted">地理坐标</span>
+                          <span className="font-mono">
+                            {selectedPoint.longitude.toFixed(4)}°E,{" "}
+                            {selectedPoint.latitude.toFixed(4)}°N
+                          </span>
+                        </div>
+                        <div className="row between wrap">
+                          <span className="muted" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <UserCheck size={13} /> 负责店长 / 区域经理
+                          </span>
+                          <span style={{ fontWeight: 500 }}>
+                            {selectedPoint.manager_name ?? "待分配"} ·{" "}
+                            {selectedPoint.region_manager_name ?? "待分配"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {[
+                          {
+                            label: `近 ${days} 天营收`,
+                            value: money(selectedPoint.period_revenue),
+                          },
+                          {
+                            label: "今日营收",
+                            value: money(selectedPoint.today_revenue),
+                          },
+                          {
+                            label: "平均客单价",
+                            value: money(selectedPoint.avg_ticket),
+                          },
+                          {
+                            label: `近 ${days} 天订单`,
+                            value: `${number(selectedPoint.period_orders)} 单`,
+                          },
+                          {
+                            label: "综合损耗率",
+                            value: `${selectedPoint.loss_rate_pct}%`,
+                            color: selectedPoint.health_color,
+                          },
+                          {
+                            label: "近 3 日预警",
+                            value: `${selectedPoint.alert_count} 项`,
+                            color:
+                              selectedPoint.alert_count > 0
+                                ? selectedPoint.health_color
+                                : undefined,
+                          },
+                        ].map((m) => (
+                          <div
+                            key={m.label}
                             style={{
-                              display: "block",
-                              fontSize: 15,
-                              marginTop: 4,
-                              color: m.color ?? "var(--text)",
+                              padding: "12px 12px",
+                              borderRadius: 11,
+                              background: "var(--surface)",
+                              border: "1px solid var(--border)",
                             }}
                           >
-                            {m.value}
-                          </strong>
-                        </div>
-                      ))}
-                    </div>
+                            <small style={{ display: "block", fontSize: 11 }}>
+                              {m.label}
+                            </small>
+                            <strong
+                              className="font-mono"
+                              style={{
+                                display: "block",
+                                fontSize: 16,
+                                marginTop: 6,
+                                color: m.color ?? "var(--text)",
+                              }}
+                            >
+                              {m.value}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
 
-                    <div
-                      className="row between"
-                      style={{
-                        padding: "10px 12px",
-                        borderRadius: 12,
-                        background: "var(--surface-low)",
-                        border: "1px solid var(--border)",
-                      }}
-                    >
-                      <span
-                        className="row"
-                        style={{ gap: 6, fontSize: 12, color: "var(--muted)" }}
+                      <div
+                        className="row between"
+                        style={{
+                          padding: "12px 14px",
+                          borderRadius: 12,
+                          background: "var(--surface-low)",
+                          border: "1px solid var(--border)",
+                        }}
                       >
-                        <Flame size={15} style={{ color: "var(--secondary)" }} />
-                        周期热销 Top 1
-                      </span>
-                      <strong style={{ fontSize: 13 }}>
-                        {selectedPoint.top_dish_name}
-                      </strong>
+                        <span
+                          className="row"
+                          style={{ gap: 6, fontSize: 12, color: "var(--muted)" }}
+                        >
+                          <Flame size={15} style={{ color: "var(--secondary)" }} />
+                          周期热销 Top 1
+                        </span>
+                        <strong style={{ fontSize: 13 }}>
+                          {selectedPoint.top_dish_name}
+                        </strong>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">
                       <button
                         type="button"
                         className="liquid-glass-btn"
-                        style={{ width: "100%", fontSize: 13, fontWeight: 500 }}
+                        style={{ width: "100%", fontSize: 13, fontWeight: 500, padding: "11px 14px" }}
                         onClick={() =>
                           onOpenStoreDashboard(selectedPoint.store_code)
                         }
@@ -891,7 +892,7 @@ export function StoreMapView({
                       <button
                         type="button"
                         className="liquid-metal-primary"
-                        style={{ width: "100%", fontSize: 13, fontWeight: 600 }}
+                        style={{ width: "100%", fontSize: 13, fontWeight: 600, padding: "11px 14px" }}
                         onClick={() =>
                           onDiagnoseStore(
                             `请对${selectedPoint.store_name}（${selectedPoint.store_code}，${selectedPoint.city}）近${days}天经营情况做一次全面AI诊断：当前综合损耗率 ${selectedPoint.loss_rate_pct}%、近3日中高危预警 ${selectedPoint.alert_count} 项、周期营收 ${money(selectedPoint.period_revenue)}、热销Top1为「${selectedPoint.top_dish_name}」。请分析异常损耗原因并给出库存调拨或经营优化建议。`,
@@ -909,110 +910,107 @@ export function StoreMapView({
                   </Empty>
                 )}
               </section>
-
-              {/* Store Health Ranking & Quick Switch List */}
-              <section className="glass-panel rounded-2xl p-5 flex flex-col gap-3">
-                <div className="row between">
-                  <h3 style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                    <Users size={16} style={{ color: "var(--primary)" }} />
-                    全国门店健康度列表
-                  </h3>
-                  <small className="font-mono">
-                    按风险优先级排序 · {filteredPoints.length} 家
-                  </small>
-                </div>
-
-                <div
-                  className="flex flex-col gap-2"
-                  style={{ maxHeight: 330, overflowY: "auto", paddingRight: 2 }}
-                >
-                  {filteredPoints.map((pt) => {
-                    const isSelected = selectedPoint?.store_code === pt.store_code;
-                    return (
-                      <button
-                        key={pt.store_code}
-                        type="button"
-                        onClick={() => setSelectedStoreCode(pt.store_code)}
-                        style={{
-                          width: "100%",
-                          justifyContent: "space-between",
-                          textAlign: "left",
-                          padding: "11px 13px",
-                          borderRadius: 12,
-                          border: isSelected
-                            ? "1.5px solid var(--primary)"
-                            : "1px solid var(--border)",
-                          background: isSelected
-                            ? "var(--surface-mid)"
-                            : "var(--surface)",
-                          boxShadow: isSelected
-                            ? "0 4px 14px -4px var(--shadow)"
-                            : "none",
-                        }}
-                      >
-                        <div style={{ minWidth: 0 }}>
-                          <div className="row" style={{ gap: 8 }}>
-                            <span
-                              style={{
-                                width: 9,
-                                height: 9,
-                                borderRadius: 999,
-                                background: pt.health_color,
-                                boxShadow:
-                                  pt.health_level === "critical"
-                                    ? `0 0 8px ${pt.health_color}`
-                                    : undefined,
-                                display: "inline-block",
-                                flexShrink: 0,
-                              }}
-                            />
-                            <strong
-                              style={{
-                                fontSize: 13,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {pt.store_name}
-                            </strong>
-                            <span
-                              className="font-mono"
-                              style={{ fontSize: 11, color: "var(--muted)" }}
-                            >
-                              {pt.store_code}
-                            </span>
-                          </div>
-                          <small style={{ display: "block", marginTop: 2 }}>
-                            {pt.city} · {pt.region_name} · 店长{" "}
-                            {pt.manager_name ?? "待分配"}
-                          </small>
-                        </div>
-
-                        <div style={{ textAlign: "right", flexShrink: 0 }}>
-                          <strong
-                            className="font-mono"
-                            style={{ display: "block", fontSize: 13 }}
-                          >
-                            {money(pt.period_revenue)}
-                          </strong>
-                          <small
-                            className="font-mono"
-                            style={{
-                              color: pt.health_color,
-                              fontWeight: 600,
-                            }}
-                          >
-                            损耗 {pt.loss_rate_pct}% · {pt.alert_count} 预警
-                          </small>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
             </aside>
           </div>
+
+          {/* Full-Width Horizontal Store Health Ranking Grid */}
+          <section className="glass-panel rounded-2xl p-5 flex flex-col gap-3.5">
+            <div className="row between wrap">
+              <h3 style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                <Users size={16} style={{ color: "var(--primary)" }} />
+                全国门店健康度列表
+              </h3>
+              <small className="font-mono">
+                按风险优先级排序 · 横向平铺 · 共 {filteredPoints.length} 家
+              </small>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {filteredPoints.map((pt) => {
+                const isSelected = selectedPoint?.store_code === pt.store_code;
+                return (
+                  <button
+                    key={pt.store_code}
+                    type="button"
+                    onClick={() => setSelectedStoreCode(pt.store_code)}
+                    style={{
+                      width: "100%",
+                      justifyContent: "space-between",
+                      textAlign: "left",
+                      padding: "13px 15px",
+                      borderRadius: 13,
+                      border: isSelected
+                        ? "1.5px solid var(--primary)"
+                        : "1px solid var(--border)",
+                      background: isSelected
+                        ? "var(--surface-mid)"
+                        : "var(--surface)",
+                      boxShadow: isSelected
+                        ? "0 4px 14px -4px var(--shadow)"
+                        : "none",
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div className="row" style={{ gap: 8 }}>
+                        <span
+                          style={{
+                            width: 9,
+                            height: 9,
+                            borderRadius: 999,
+                            background: pt.health_color,
+                            boxShadow:
+                              pt.health_level === "critical"
+                                ? `0 0 8px ${pt.health_color}`
+                                : undefined,
+                            display: "inline-block",
+                            flexShrink: 0,
+                          }}
+                        />
+                        <strong
+                          style={{
+                            fontSize: 13,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {pt.store_name}
+                        </strong>
+                        <span
+                          className="font-mono"
+                          style={{ fontSize: 11, color: "var(--muted)" }}
+                        >
+                          {pt.store_code}
+                        </span>
+                      </div>
+                      <small style={{ display: "block", marginTop: 4 }}>
+                        {pt.city} · {pt.region_name} · 店长{" "}
+                        {pt.manager_name ?? "待分配"}
+                      </small>
+                    </div>
+
+                    <div style={{ textAlign: "right", flexShrink: 0 }}>
+                      <strong
+                        className="font-mono"
+                        style={{ display: "block", fontSize: 13 }}
+                      >
+                        {money(pt.period_revenue)}
+                      </strong>
+                      <small
+                        className="font-mono"
+                        style={{
+                          color: pt.health_color,
+                          fontWeight: 600,
+                        }}
+                      >
+                        损耗 {pt.loss_rate_pct}% · {pt.alert_count} 预警
+                      </small>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </>
       )}
     </div>
