@@ -256,6 +256,7 @@ export interface Member {
 }
 export interface Order {
   order_no: string;
+  store_code: string;
   store_name: string;
   gross_amount: number;
   discount_amount: number;

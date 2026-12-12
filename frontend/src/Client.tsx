@@ -11,11 +11,11 @@ import {
   UtensilsCrossed,
   Crown,
   Radio,
+  MapPin,
 } from "lucide-react";
 import { api } from "./api";
 import { Badge, Empty, money, number } from "./components";
 import type { Menu, Member, Order } from "./types";
-import { SCENARIOS } from "./Chat";
 const dishPhoto = (name: string) =>
   name.includes("肥牛锅")
     ? "/dish-1.jpg"
@@ -24,13 +24,26 @@ const dishPhoto = (name: string) =>
       : name.includes("柚子")
         ? "/dish-3.jpg"
         : null;
+
+function resolveInitialStoreCode(code?: string): string {
+  if (code && /^S\d+$/i.test(code.trim())) {
+    return code.trim().toUpperCase();
+  }
+  return "S001";
+}
+
 export default function Client({
   notify,
   askAI,
+  defaultStoreCode,
 }: {
   notify: (s: string) => void;
   askAI: (s: string) => void;
+  defaultStoreCode?: string;
 }) {
+  const [storeCode, setStoreCode] = useState(() =>
+    resolveInitialStoreCode(defaultStoreCode),
+  );
   const [menu, setMenu] = useState<Menu | null>(null);
   const [member, setMember] = useState<Member | null>(null);
   const [category, setCategory] = useState("");
@@ -42,11 +55,23 @@ export default function Client({
   const [coupon, setCoupon] = useState(true);
   const [recommendation, setRecommendation] = useState("");
   const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const next = resolveInitialStoreCode(defaultStoreCode);
+    setStoreCode(next);
+    setCart({});
+    setOrder(null);
+  }, [defaultStoreCode]);
+
   useEffect(() => {
     const controller = new AbortController();
     setError("");
     Promise.all([
-      api<Menu>("/c-client/menu?store_code=S001", undefined, controller.signal),
+      api<Menu>(
+        `/c-client/menu?store_code=${encodeURIComponent(storeCode)}`,
+        undefined,
+        controller.signal,
+      ),
       api<Member>("/c-client/member/M001", undefined, controller.signal),
     ])
       .then(([m, u]) => {
@@ -63,7 +88,7 @@ export default function Client({
         }
       });
     return () => controller.abort();
-  }, [revision]);
+  }, [storeCode, revision]);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = (menu?.dishes ?? []).reduce(
     (n, d) => n + d.price * (cart[d.dish_code] ?? 0),
@@ -93,8 +118,8 @@ export default function Client({
       setOrder(result);
       setMember(result.updated_member);
       setCart({});
-      notify("下单成功！经营数据与库存已实时更新。");
-      api<Menu>("/c-client/menu?store_code=S001")
+      notify(`已在「${result.store_name}」下单成功！经营数据与库存已实时更新。`);
+      api<Menu>(`/c-client/menu?store_code=${encodeURIComponent(storeCode)}`)
         .then(setMenu)
         .catch(() => {});
     } catch (e) {
@@ -106,10 +131,53 @@ export default function Client({
   }
   return (
     <>
-      <div className="page-title">
-        <div className="eyebrow">CONNECTED DINING EXPERIENCE</div>
-        <h1>从一份好味，到一份实时洞察</h1>
-        <p>体验 C 端下单，让订单、会员与门店经营数据即时相连。</p>
+      <div className="page-title row between wrap">
+        <div>
+          <div className="eyebrow">CONNECTED DINING EXPERIENCE</div>
+          <h1>从一份好味，到一份实时洞察</h1>
+          <p>体验 C 端下单，让订单、会员与门店经营数据即时相连。</p>
+        </div>
+        <div className="row wrap" style={{ gap: 10 }}>
+          <label
+            className="glass-panel row"
+            style={{
+              gap: 8,
+              padding: "8px 14px",
+              borderRadius: 12,
+              fontSize: 13,
+              fontWeight: 500,
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            <MapPin size={15} style={{ color: "var(--primary)" }} />
+            <span>当前模拟点餐门店</span>
+            <select
+              aria-label="选择模拟点餐门店"
+              value={storeCode}
+              disabled={busy}
+              onChange={(e) => {
+                setStoreCode(e.target.value);
+                setCart({});
+                setOrder(null);
+              }}
+              style={{
+                minWidth: 190,
+                padding: "5px 10px",
+                borderRadius: 8,
+                fontWeight: 600,
+              }}
+            >
+              {(menu?.stores ?? [{ store_code: storeCode, store_name: menu?.store.store_name ?? storeCode }]).map(
+                (st) => (
+                  <option key={st.store_code} value={st.store_code}>
+                    {st.store_code} · {st.store_name}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+        </div>
       </div>
       {error && (
         <div className="permission-note row between">
@@ -342,7 +410,9 @@ export default function Client({
                 <CheckCircle2 className="success-text" />
                 <h3>后厨已接单 · 数据同步成功</h3>
               </div>
-              <p className="font-mono order-number">{order.order_no}</p>
+              <p className="font-mono order-number">
+                {order.order_no} · {order.store_name} ({order.store_code})
+              </p>
               <div className="result-grid">
                 <div>
                   <small>实付金额</small>
@@ -383,9 +453,13 @@ export default function Client({
               </Badge>
               <button
                 className="liquid-metal-primary full"
-                onClick={() => askAI(SCENARIOS[2].text)}
+                onClick={() =>
+                  askAI(
+                    `${order.store_name}（${order.store_code}）今天营业额、菜品销量分别是多少？谷饲肥牛库存还剩多少？`,
+                  )
+                }
               >
-                切回 B 端 AI 验证最新数据
+                切回 B 端 AI 验证「{order.store_name}」最新数据
                 <ArrowRight size={16} />
               </button>
             </section>

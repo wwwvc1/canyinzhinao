@@ -458,7 +458,13 @@ export default function App() {
             {tab === "sysadmin" && role === "system_admin" && (
               <SysAdminView notify={notify} />
             )}
-            {tab === "client" && <Client notify={notify} askAI={askAI} />}
+            {tab === "client" && (
+              <Client
+                notify={notify}
+                askAI={askAI}
+                defaultStoreCode={me?.user.store_code}
+              />
+            )}
           </>
         )}
       </main>
