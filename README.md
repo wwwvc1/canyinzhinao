@@ -75,13 +75,15 @@
 
 ---
 
-## 8.示例：
+### 8. 交互功能示例
 
-![image-20261212183122774](C:\Users\wangchang\AppData\Roaming\Typora\typora-user-images\image-20261212183122774.png)
+![交互功能示例 1](./docs/images/08-demo-1.png)
 
-![image-20261212183128733](C:\Users\wangchang\AppData\Roaming\Typora\typora-user-images\image-20261212183128733.png)
+![交互功能示例 2](./docs/images/08-demo-2.png)
 
-![image-20261212183133299](C:\Users\wangchang\AppData\Roaming\Typora\typora-user-images\image-20261212183133299.png)
+![交互功能示例 3](./docs/images/08-demo-3.png)
+
+---
 
 ## 系统架构
 
