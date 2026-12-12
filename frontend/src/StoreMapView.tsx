@@ -164,7 +164,10 @@ export function StoreMapView({
     return pts.reduce((acc, p) => Math.max(acc, p.period_revenue), 0);
   }, [data]);
 
+  const hasSummary = Boolean(data?.summary);
+
   useEffect(() => {
+    if (!hasSummary) return;
     const host = chartHostRef.current;
     if (!host) return;
 
@@ -188,7 +191,7 @@ export function StoreMapView({
       chart.dispose();
       chartInstanceRef.current = null;
     };
-  }, [dark]);
+  }, [dark, hasSummary]);
 
   useEffect(() => {
     const chart = chartInstanceRef.current;
@@ -412,7 +415,8 @@ export function StoreMapView({
     };
 
     chart.setOption(option, { notMerge: true });
-  }, [filteredPoints, selectedPoint, maxRevenue, dark, mapResetTick]);
+    chart.resize();
+  }, [filteredPoints, selectedPoint, maxRevenue, dark, mapResetTick, hasSummary]);
 
   const summary = data?.summary;
 
