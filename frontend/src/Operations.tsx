@@ -29,14 +29,18 @@ export function Dashboard({
   role,
   dark,
   notify,
+  initialStoreCode,
+  onStoreCodeConsumed,
 }: {
   role: Role;
   dark: boolean;
   notify: (s: string) => void;
+  initialStoreCode?: string | null;
+  onStoreCodeConsumed?: () => void;
 }) {
   const [days, setDays] = useState(7);
   const [selectedStoreCode, setSelectedStoreCode] = useState<string | null>(
-    null,
+    initialStoreCode ?? null,
   );
   const [detailChart, setDetailChart] = useState<ChartType | null>(null);
   const [data, setData] = useState<Overview | null>(null);
@@ -45,9 +49,16 @@ export function Dashboard({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setSelectedStoreCode(null);
+    setSelectedStoreCode(initialStoreCode ?? null);
     setDetailChart(null);
   }, [role]);
+
+  useEffect(() => {
+    if (initialStoreCode) {
+      setSelectedStoreCode(initialStoreCode);
+      onStoreCodeConsumed?.();
+    }
+  }, [initialStoreCode, onStoreCodeConsumed]);
 
   useEffect(() => {
     const controller = new AbortController();

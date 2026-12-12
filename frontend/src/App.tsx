@@ -11,6 +11,10 @@ import {
   X,
   ArrowRight,
   RefreshCw,
+  MapPin,
+  Building2,
+  Activity,
+  LogOut,
 } from "lucide-react";
 import { api, saveToken } from "./api";
 import ReactMarkdown from "react-markdown";
@@ -19,27 +23,99 @@ import { Badge, Modal } from "./components";
 import Chat from "./Chat";
 import { Dashboard, Alerts } from "./Operations";
 import Client from "./Client";
-import type { Me, Role } from "./types";
+import AuthPage from "./AuthPage";
+import OrgAdminView from "./OrgAdminView";
+import SysAdminView from "./SysAdminView";
+import StoreMapView from "./StoreMapView";
+import type { Me, Role, User } from "./types";
+
 const ROLES: { value: Role; label: string }[] = [
   { value: "store_manager", label: "门店店长 · 林志远" },
   { value: "region_manager", label: "华东区经理 · 周明" },
   { value: "hq_director", label: "总部总监 · 陈思语" },
+  { value: "system_admin", label: "系统管理员 · 运维中心" },
 ];
-const TABS = [
-  { id: "assistant", label: "AI 运营助手", icon: Sparkles },
-  { id: "dashboard", label: "经营看板", icon: ChartNoAxesCombined },
-  { id: "alerts", label: "异常损耗 & 跨店补货", icon: TriangleAlert },
-  { id: "client", label: "C 端点餐演示", icon: Smartphone },
+
+interface TabDef {
+  id: string;
+  label: string;
+  icon: typeof Sparkles;
+  roles?: Role[];
+}
+
+const ALL_TABS: TabDef[] = [
+  {
+    id: "assistant",
+    label: "AI 运营助手",
+    icon: Sparkles,
+    roles: ["store_manager", "region_manager", "hq_director"],
+  },
+  {
+    id: "dashboard",
+    label: "经营看板",
+    icon: ChartNoAxesCombined,
+    roles: ["store_manager", "region_manager", "hq_director"],
+  },
+  {
+    id: "map",
+    label: "全国店铺地图",
+    icon: MapPin,
+    roles: ["hq_director"],
+  },
+  {
+    id: "org",
+    label: "门店与人事",
+    icon: Building2,
+    roles: ["hq_director"],
+  },
+  {
+    id: "alerts",
+    label: "异常损耗 & 跨店补货",
+    icon: TriangleAlert,
+    roles: ["store_manager", "region_manager", "hq_director"],
+  },
+  {
+    id: "sysadmin",
+    label: "系统运维监控",
+    icon: Activity,
+    roles: ["system_admin"],
+  },
+  {
+    id: "client",
+    label: "C 端点餐演示",
+    icon: Smartphone,
+    roles: ["store_manager", "region_manager", "hq_director", "system_admin"],
+  },
 ];
+
+function tabsForRole(role: Role): TabDef[] {
+  return ALL_TABS.filter((t) => !t.roles || t.roles.includes(role));
+}
+
+function defaultTabForRole(role: Role): string {
+  return role === "system_admin" ? "sysadmin" : "assistant";
+}
 export default function App() {
-  const [tab, setTab] = useState(() =>
-    TABS.some((t) => t.id === location.hash.slice(1))
-      ? location.hash.slice(1)
-      : "assistant",
+  const isAdminPath =
+    typeof window !== "undefined" &&
+    window.location.pathname.toLowerCase().startsWith("/admin");
+  const [showAuth, setShowAuth] = useState(
+    () => isAdminPath || !sessionStorage.getItem("culinary.jwt"),
   );
-  const [role, setRole] = useState<Role>("store_manager");
+  const [tab, setTab] = useState(() =>
+    ALL_TABS.some((t) => t.id === location.hash.slice(1))
+      ? location.hash.slice(1)
+      : isAdminPath
+        ? "sysadmin"
+        : "assistant",
+  );
+  const [role, setRole] = useState<Role>(
+    isAdminPath ? "system_admin" : "store_manager",
+  );
   const [me, setMe] = useState<Me | null>(null);
-  const [authBusy, setAuthBusy] = useState(true);
+  const [authBusy, setAuthBusy] = useState(() =>
+    Boolean(sessionStorage.getItem("culinary.jwt") && !isAdminPath),
+  );
   const [authError, setAuthError] = useState("");
   const [dark, setDark] = useState(
     () => localStorage.getItem("culinary.theme") === "dark",
@@ -48,9 +124,50 @@ export default function App() {
   const [integration, setIntegration] = useState(false);
   const [notice, setNotice] = useState("");
   const [prompt, setPrompt] = useState("");
+  const [focusStoreCode, setFocusStoreCode] = useState<string | null>(null);
   const loginCount = useRef(0);
   const main = useRef<HTMLElement>(null);
   const notify = useCallback((text: string) => setNotice(text), []);
+
+  const visibleTabs = tabsForRole(role);
+
+  const loadIdentity = useCallback(
+    async (expectedRole?: Role) => {
+      const version = ++loginCount.current;
+      setAuthBusy(true);
+      setAuthError("");
+      try {
+        const identity = await api<Me>("/auth/me");
+        if (version !== loginCount.current) return;
+        const resolvedRole = identity.user.role;
+        setRole(resolvedRole);
+        setMe(identity);
+        setShowAuth(false);
+        setPrompt("");
+        const allowed = tabsForRole(resolvedRole);
+        setTab((prev) =>
+          allowed.some((t) => t.id === prev)
+            ? prev
+            : defaultTabForRole(resolvedRole),
+        );
+      } catch (e) {
+        if (version === loginCount.current) {
+          saveToken("");
+          setMe(null);
+          if (expectedRole) {
+            setAuthError((e as Error).message);
+            notify((e as Error).message);
+          } else {
+            setShowAuth(true);
+          }
+        }
+      } finally {
+        if (version === loginCount.current) setAuthBusy(false);
+      }
+    },
+    [notify],
+  );
+
   const login = useCallback(
     async (next: Role) => {
       const version = ++loginCount.current;
@@ -65,9 +182,16 @@ export default function App() {
         saveToken(result.access_token);
         const identity = await api<Me>("/auth/me");
         if (version !== loginCount.current) return;
-        setRole(next);
+        setRole(identity.user.role);
         setMe(identity);
+        setShowAuth(false);
         setPrompt("");
+        const allowed = tabsForRole(identity.user.role);
+        setTab((prev) =>
+          allowed.some((t) => t.id === prev)
+            ? prev
+            : defaultTabForRole(identity.user.role),
+        );
       } catch (e) {
         if (version === loginCount.current) {
           setAuthError((e as Error).message);
@@ -79,23 +203,54 @@ export default function App() {
     },
     [notify],
   );
+
+  const handleAuthenticated = useCallback(
+    async (token: string, user: User) => {
+      saveToken(token);
+      setRole(user.role);
+      setShowAuth(false);
+      await loadIdentity(user.role);
+      notify(`欢迎回来，${user.display_name}（${user.title}）`);
+    },
+    [loadIdentity, notify],
+  );
+
+  const handleLogout = useCallback(() => {
+    saveToken("");
+    setMe(null);
+    setShowAuth(true);
+    setDrawer(false);
+    setIntegration(false);
+    notify("已安全退出登录，可重新使用账号密码或手机验证码登录。");
+  }, [notify]);
+
   useEffect(() => {
-    void login("store_manager");
-  }, [login]);
+    const existingToken = sessionStorage.getItem("culinary.jwt");
+    if (existingToken) {
+      void loadIdentity();
+    } else {
+      setAuthBusy(false);
+      setShowAuth(true);
+    }
+  }, [loadIdentity]);
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("culinary.theme", dark ? "dark" : "light");
   }, [dark]);
+
   useEffect(() => {
-    const sync = () =>
-      setTab(
-        TABS.some((t) => t.id === location.hash.slice(1))
-          ? location.hash.slice(1)
-          : "assistant",
-      );
+    const sync = () => {
+      const hashId = location.hash.slice(1);
+      const allowed = tabsForRole(role);
+      if (allowed.some((t) => t.id === hashId)) {
+        setTab(hashId);
+      }
+    };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [role]);
+
   function navigate(id: string) {
     setTab(id);
     location.hash = id;
@@ -105,6 +260,22 @@ export default function App() {
     setPrompt(text);
     navigate("assistant");
   }
+  function openStoreDashboard(storeCode: string) {
+    setFocusStoreCode(storeCode);
+    navigate("dashboard");
+  }
+
+  if (showAuth) {
+    return (
+      <AuthPage
+        initialAdminMode={isAdminPath}
+        dark={dark}
+        onToggleDark={() => setDark((v) => !v)}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -113,8 +284,11 @@ export default function App() {
       <header className="topbar glass-panel">
         <a
           className="brand"
-          href="#assistant"
-          onClick={() => navigate("assistant")}
+          href={`#${defaultTabForRole(role)}`}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate(defaultTabForRole(role));
+          }}
         >
           <img src="/logo.png" alt="" />
           <div>
@@ -125,7 +299,7 @@ export default function App() {
           </div>
         </a>
         <nav aria-label="主要导航">
-          {TABS.map((t) => (
+          {visibleTabs.map((t) => (
             <button
               key={t.id}
               className={tab === t.id ? "active" : ""}
@@ -176,14 +350,26 @@ export default function App() {
           >
             {dark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
+          <button
+            className="icon-btn"
+            title="退出登录 / 切换登录注册页"
+            aria-label="退出登录"
+            onClick={handleLogout}
+          >
+            <LogOut size={19} />
+          </button>
         </div>
       </header>
       <div className="workspace-meta row between">
         <div className="row">
           <span className="status-dot" />
-          <span>{me?.user.title ?? "连接您的运营工作空间"}</span>
+          <span>
+            {me
+              ? `${me.user.display_name} · ${me.user.title}`
+              : "连接您的运营工作空间"}
+          </span>
           <span className="meta-divider">/</span>
-          <strong>{TABS.find((t) => t.id === tab)?.label}</strong>
+          <strong>{visibleTabs.find((t) => t.id === tab)?.label}</strong>
         </div>
         <small>
           让好生意，每天发生。
@@ -229,16 +415,16 @@ export default function App() {
             </button>
             <button
               className="liquid-glass-btn"
-              onClick={() => navigate("client")}
+              onClick={() => setShowAuth(true)}
             >
-              打开 C 端点餐页
+              返回登录页
             </button>
           </div>
         ) : (
           <>
-            {tab === "assistant" && (
+            {tab === "assistant" && role !== "system_admin" && (
               <Chat
-                key={role}
+                key={`${role}-${me?.user.user_id ?? ""}`}
                 role={role}
                 dark={dark}
                 notify={notify}
@@ -246,11 +432,31 @@ export default function App() {
                 onPromptUsed={() => setPrompt("")}
               />
             )}
-            {tab === "dashboard" && (
-              <Dashboard role={role} dark={dark} notify={notify} />
+            {tab === "dashboard" && role !== "system_admin" && (
+              <Dashboard
+                role={role}
+                dark={dark}
+                notify={notify}
+                initialStoreCode={focusStoreCode}
+                onStoreCodeConsumed={() => setFocusStoreCode(null)}
+              />
             )}
-            {tab === "alerts" && (
+            {tab === "map" && role === "hq_director" && (
+              <StoreMapView
+                dark={dark}
+                notify={notify}
+                onOpenStoreDashboard={openStoreDashboard}
+                onDiagnoseStore={askAI}
+              />
+            )}
+            {tab === "org" && role === "hq_director" && (
+              <OrgAdminView notify={notify} />
+            )}
+            {tab === "alerts" && role !== "system_admin" && (
               <Alerts role={role} notify={notify} askAI={askAI} />
+            )}
+            {tab === "sysadmin" && role === "system_admin" && (
+              <SysAdminView notify={notify} />
             )}
             {tab === "client" && <Client notify={notify} askAI={askAI} />}
           </>

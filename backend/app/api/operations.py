@@ -49,12 +49,30 @@ def _serialize_replenishment(req: ReplenishmentRequest) -> dict:
 
 
 async def _scoped_store_codes(session, user_ctx: UserContext) -> tuple[list[str], dict[str, str]]:
-    stmt = select(Store).order_by(Store.store_code)
     if user_ctx.role == "store_manager":
-        stmt = stmt.where(Store.store_code == user_ctx.store_code)
+        stores = (
+            await session.scalars(
+                select(Store).where(Store.store_code == user_ctx.store_code).order_by(Store.store_code)
+            )
+        ).all()
     elif user_ctx.role == "region_manager":
-        stmt = stmt.where(Store.region_code == user_ctx.region_code)
-    stores = (await session.scalars(stmt)).all()
+        stores = (
+            await session.scalars(
+                select(Store)
+                .where(Store.region_manager_user_id == user_ctx.user_id)
+                .order_by(Store.store_code)
+            )
+        ).all()
+        if not stores:
+            stores = (
+                await session.scalars(
+                    select(Store)
+                    .where(Store.region_code == user_ctx.region_code)
+                    .order_by(Store.store_code)
+                )
+            ).all()
+    else:
+        stores = (await session.scalars(select(Store).order_by(Store.store_code))).all()
     return [s.store_code for s in stores], {s.store_code: s.store_name for s in stores}
 
 

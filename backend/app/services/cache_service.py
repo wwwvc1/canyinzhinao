@@ -61,12 +61,38 @@ def _serialize_available_stores(stores: list[Store]) -> list[dict[str, str]]:
 
 async def _get_available_stores(session, user_ctx: UserContext) -> list[Store]:
     """Return stores accessible to user_ctx under strict role/region/store boundaries."""
-    store_stmt = select(Store).order_by(Store.store_code)
     if user_ctx.role == "store_manager":
-        store_stmt = store_stmt.where(Store.store_code == user_ctx.store_code)
-    elif user_ctx.role == "region_manager":
-        store_stmt = store_stmt.where(Store.region_code == user_ctx.region_code)
-    return list((await session.scalars(store_stmt)).all())
+        return list(
+            (
+                await session.scalars(
+                    select(Store)
+                    .where(Store.store_code == user_ctx.store_code)
+                    .order_by(Store.store_code)
+                )
+            ).all()
+        )
+    if user_ctx.role == "region_manager":
+        assigned = list(
+            (
+                await session.scalars(
+                    select(Store)
+                    .where(Store.region_manager_user_id == user_ctx.user_id)
+                    .order_by(Store.store_code)
+                )
+            ).all()
+        )
+        if assigned:
+            return assigned
+        return list(
+            (
+                await session.scalars(
+                    select(Store)
+                    .where(Store.region_code == user_ctx.region_code)
+                    .order_by(Store.store_code)
+                )
+            ).all()
+        )
+    return list((await session.scalars(select(Store).order_by(Store.store_code))).all())
 
 
 def _resolve_target_stores(

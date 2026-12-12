@@ -264,22 +264,6 @@ async def _seed_reference_data(session: AsyncSession) -> None:
         if not await session.scalar(select(Store).where(Store.store_code == s["store_code"])):
             session.add(Store(**s, status="open"))
 
-    default_pw_hash = hash_password("DemoPass2026!")
-    for ctx in DEMO_ACCOUNTS.values():
-        if not await session.scalar(select(UserAccount).where(UserAccount.user_id == ctx.user_id)):
-            session.add(
-                UserAccount(
-                    user_id=ctx.user_id,
-                    username=ctx.username,
-                    password_hash=default_pw_hash,
-                    display_name=ctx.display_name,
-                    title=ctx.title,
-                    role=ctx.role,
-                    store_code=ctx.store_code,
-                    region_code=ctx.region_code,
-                )
-            )
-
     for code, name, cat, price, desc, badge in DISHES_DATA:
         if not await session.scalar(select(Dish).where(Dish.dish_code == code)):
             session.add(

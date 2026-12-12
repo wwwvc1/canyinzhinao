@@ -72,6 +72,7 @@ const QUICK_COMPARE_PROMPTS: Record<Role, { label: string; text: string }[]> = {
       text: "把上海静安旗舰店和北京国贸旗舰店近7天的营业额、客单价、损耗率和热销菜品做个详细PK",
     },
   ],
+  system_admin: [],
 };
 export default function Chat({
   role,

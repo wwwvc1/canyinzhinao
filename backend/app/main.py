@@ -6,7 +6,16 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.agent.graph import close_agent_graph, init_agent_graph
-from backend.app.api import auth, c_client, chat, integrations, operations
+from backend.app.api import (
+    auth,
+    c_client,
+    chat,
+    integrations,
+    operations,
+    org_admin,
+    store_map,
+    sys_monitor,
+)
 from backend.app.db.seed import init_db_and_seed
 from backend.app.db.session import close_rw_engine
 from backend.app.services.cache_service import close_redis_client, refresh_all_preaggregated_caches
@@ -69,6 +78,9 @@ def create_app() -> FastAPI:
     app.include_router(operations.router)
     app.include_router(c_client.router)
     app.include_router(integrations.router)
+    app.include_router(org_admin.router)
+    app.include_router(sys_monitor.router)
+    app.include_router(store_map.router)
     return app
 
 
