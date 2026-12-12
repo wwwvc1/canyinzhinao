@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>客户端 · 智能点餐与会员中心 — 餐饮智脑 AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#791800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9E2A0B',
+        'light-on-primary-container': '#FFB8A7',
+        'light-secondary': '#9C4400',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD853A',
+        'light-on-secondary-container': '#652A00',
+        'light-tertiary': '#00319F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0B45D0',
+        'light-on-tertiary-container': '#BAC6FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F6',
+        'light-on-background': '#251915',
+        'light-surface': '#FFF8F6',
+        'light-surface-dim': '#EDD5CF',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF1ED',
+        'light-surface-container': '#FFE9E4',
+        'light-surface-container-high': '#FCE3DD',
+        'light-surface-container-highest': '#F6DDD8',
+        'light-on-surface': '#251915',
+        'light-surface-variant': '#FEDBD3',
+        'light-on-surface-variant': '#59413C',
+        'light-outline': '#8C716A',
+        'light-outline-variant': '#E0BFB7',
+        'light-inverse-surface': '#3C2D29',
+        'light-inverse-on-surface': '#FFEDE9',
+        'light-inverse-primary': '#FFB4A2',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFB4A2',
+        'dark-on-primary': '#621200',
+        'dark-primary-container': '#9E2A0B',
+        'dark-on-primary-container': '#FFB8A7',
+        'dark-secondary': '#FFB68F',
+        'dark-on-secondary': '#542100',
+        'dark-secondary-container': '#B75100',
+        'dark-on-secondary-container': '#FFF2EC',
+        'dark-tertiary': '#B7C4FF',
+        'dark-on-tertiary': '#002682',
+        'dark-tertiary-container': '#0B45D0',
+        'dark-on-tertiary-container': '#BAC6FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1C100E',
+        'dark-on-background': '#F6DDD8',
+        'dark-surface': '#1C100E',
+        'dark-surface-dim': '#1C100E',
+        'dark-surface-bright': '#453632',
+        'dark-surface-container-lowest': '#170B09',
+        'dark-surface-container-low': '#251915',
+        'dark-surface-container': '#2A1C19',
+        'dark-surface-container-high': '#352723',
+        'dark-surface-container-highest': '#40312E',
+        'dark-on-surface': '#F6DDD8',
+        'dark-surface-variant': '#59413C',
+        'dark-on-surface-variant': '#E0BFB7',
+        'dark-outline': '#A88A83',
+        'dark-outline-variant': '#59413C',
+        'dark-inverse-surface': '#F6DDD8',
+        'dark-inverse-on-surface': '#3C2D29',
+        'dark-inverse-primary': '#AC3415',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .culinary-glass-bg {
+      background:
+        radial-gradient(at 15% 5%, rgba(253, 133, 58, 0.22) 0px, transparent 48%),
+        radial-gradient(at 85% 20%, rgba(158, 42, 11, 0.14) 0px, transparent 44%),
+        radial-gradient(at 50% 90%, rgba(254, 219, 211, 0.55) 0px, transparent 55%),
+        #FFF8F6;
+    }
+    .glass-panel {
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.85), 0 8px 24px -8px rgba(121, 24, 0, 0.12);
+    }
+    .liquid-metal-primary {
+      background: linear-gradient(180deg, #B53514 0%, #791800 100%);
+      box-shadow: inset 0 1px 0 0 rgba(255, 232, 224, 0.55), inset 0 -1px 0 0 rgba(60, 7, 0, 0.35), 0 6px 16px -4px rgba(121, 24, 0, 0.32);
+      transition: transform 120ms ease-out, filter 120ms ease-out;
+    }
+    .liquid-metal-primary:hover { filter: brightness(1.06); }
+    .liquid-metal-primary:active { transform: scale(0.97); }
+    .liquid-metal-amber {
+      background: linear-gradient(180deg, #B84D00 0%, #8A3800 100%);
+      box-shadow: inset 0 1px 0 0 rgba(255, 245, 224, 0.60), inset 0 -1px 0 0 rgba(84, 33, 0, 0.35), 0 6px 16px -4px rgba(156, 68, 0, 0.35);
+      transition: transform 120ms ease-out, filter 120ms ease-out;
+    }
+    .liquid-metal-amber:hover { filter: brightness(1.06); }
+    .liquid-metal-amber:active { transform: scale(0.97); }
+    .liquid-glass-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 241, 237, 0.68) 100%);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), 0 3px 10px -2px rgba(89, 65, 60, 0.10);
+      transition: transform 120ms ease-out;
+    }
+    .liquid-glass-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="culinary-glass-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Store & Table Header -->
+    <header class="sticky top-0 z-20 glass-panel px-gutter-md py-3 bg-light-surface-container-lowest/75 border-b border-light-outline-variant/60 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAm4uRhiBJsjI6a_GiRine1LkBdvKotFxYoSefS7B5wslFbBx21KB5fu65mvJ33sWuXU0d9aZV2xQGNYg89XAWqi11kjc0sckQ-8YsGMLkBab7fYKvnb2RZoZ8kMJja5zmlh7hTaZnIs1u1GRZM7gW3ULfRuX1kuJqlkFn6nZvk9gxCQxN1Cc87tU-Vla-DIYgPzIgDdfAlYE34ec8U6Z_XsiCJVIgWkbss781FiOfROaJZw36a7lZcfg" alt="餐饮智脑 AI" class="w-9 h-9 rounded object-cover shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">上海静安旗舰店</h1>
+            <span class="font-label text-label-md px-2 py-0.5 rounded-full bg-light-surface-container text-light-primary shrink-0" data-design-text-token="label-md">A12 桌</span>
+          </div>
+          <p class="font-body text-label-md text-light-on-surface-variant truncate" data-design-text-token="label-md">堂食扫码点餐 · 距您 120m</p>
+        </div>
+      </div>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="扫码点餐" class="liquid-glass-btn inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-low/80 text-light-on-surface border border-light-outline-variant/70 shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
+      </button>
+    </header>
+
+    <!-- Main Body -->
+    <main class="px-gutter-md pt-gutter-md flex flex-col gap-gutter-md">
+      <!-- Member Card -->
+      <section aria-label="会员权益卡" class="liquid-metal-primary p-gutter-md rounded-lg bg-light-primary text-light-on-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">loyalty</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">黑金会员 · 林先生</span>
+          </div>
+          <span class="font-label text-label-md px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container" data-design-text-token="label-md">2 张优惠券</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-light-on-primary-container" data-design-text-token="label-md">可用积分</span>
+            <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">2,480</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-light-on-primary-container" data-design-text-token="label-md">储值余额</span>
+            <span class="font-headline text-headline-md tabular-nums" data-design-text-token="headline-md">¥360.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Ordering Assistant Bar -->
+      <section aria-label="AI 智能点餐顾问" class="glass-panel p-3.5 rounded-md bg-light-surface-container-lowest/75 border border-light-outline-variant/60 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">auto_awesome</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">AI 智能点餐顾问</h2>
+          </div>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">猜您喜欢</span>
+        </div>
+        <p id="ai-rec-text" class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">根据您的黑金口味偏好，推荐“招牌鲜切肥牛锅 + 冰摇柚子气泡茶”双人套餐。</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-rec="已为您筛选：2人微辣招牌套餐（约 ¥156），含鲜切肥牛锅与解腻气泡饮。" class="ai-rec-chip liquid-glass-btn px-3 py-1 rounded-full bg-light-surface-container-low/80 border border-light-outline-variant/70 font-label text-label-md text-light-on-surface">2人微辣推荐</button>
+          <button type="button" data-rec="已为您筛选：低脂高蛋白轻食搭配，精选鲜切肥牛（去肥边）配时蔬拼盘。" class="ai-rec-chip liquid-glass-btn px-3 py-1 rounded-full bg-light-surface-container-low/80 border border-light-outline-variant/70 font-label text-label-md text-light-on-surface">低卡轻食搭配</button>
+        </div>
+      </section>
+
+      <!-- Category Tabs -->
+      <nav aria-label="菜品分类" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" class="liquid-metal-primary px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md shrink-0" data-design-text-token="label-md">招牌必点</button>
+        <button type="button" class="liquid-glass-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/70 text-light-on-surface-variant font-label text-label-md shrink-0" data-design-text-token="label-md">鲜切肉类</button>
+        <button type="button" class="liquid-glass-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/70 text-light-on-surface-variant font-label text-label-md shrink-0" data-design-text-token="label-md">酥脆小吃</button>
+        <button type="button" class="liquid-glass-btn px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/70 text-light-on-surface-variant font-label text-label-md shrink-0" data-design-text-token="label-md">特调饮品</button>
+      </nav>
+
+      <!-- Dish Cards -->
+      <section aria-label="热销菜品列表" class="flex flex-col gap-gutter-md">
+        <!-- Dish 1 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-panel p-3.5 rounded-md bg-light-surface-container-lowest/75 border border-light-outline-variant/60 flex gap-3.5 items-stretch">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAeafMt6UrL-S9Hsc9NTREv2G-wqdJxsfruEoone8pdEE-p1AfQsG9c4omzzGvKOnN0j-6XPvd9dSLsqkFF-Z5nX79ZEU-PHmlLm5fzn_DsVrQIPV45y2UcxlJNE0CMtbFbOH7VamW1kIZlJeQAzGiTbW43qebk_UrmsajbqNvCIb1cZRhHv2qS0K6uBRVAmKL-z6hgJ7-YjAdU5G4PcZEXLl7bFG-JmKFdZKndanmzmokw5kQaaElxl6A" alt="招牌鲜切肥牛锅" class="w-24 h-24 rounded object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">招牌鲜切肥牛锅</h3>
+                <span class="font-label text-label-md px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container shrink-0" data-design-text-token="label-md">销量第1</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2" data-design-text-token="body-md">每日冷链鲜切谷饲肥牛，配金汤菌菇锅底</p>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-title-md text-light-secondary font-semibold tabular-nums" data-design-text-token="title-md">¥98.00</span>
+              <button type="button" data-price="98" class="add-dish-btn liquid-metal-amber px-3 py-1.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-md" data-design-text-token="label-md">+ 加入餐车</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Dish 2 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-panel p-3.5 rounded-md bg-light-surface-container-lowest/75 border border-light-outline-variant/60 flex gap-3.5 items-stretch">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAPj5_7hAq01AYl_AGArzsikxAl0NQofzQP3iafmyGK7ecM7ujrp3uLISkpG4URpu26jYxCWYzNGjJGg0MPZi7_Tx413HRF528h_MM560MYq7erT4pupybCvelkxbqOA0lmR0qAnOSlYZyTUPbYKOk1Y0QEgFFNlrlg2NStrmlL7aM5t7XLhR2O6QWaxfAawqEA6nn7MXCkxZIMyHKHJ8G8omjxH5J5tw7Pbkp2HAeq8c_JLd4pNZByscmVOw" alt="黄金脆皮鸡块" class="w-24 h-24 rounded object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">黄金脆皮鸡块</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2" data-design-text-token="body-md">现炸外酥里嫩鸡腿肉，佐秘制椒盐</p>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-title-md text-light-secondary font-semibold tabular-nums" data-design-text-token="title-md">¥36.00</span>
+              <button type="button" data-price="36" class="add-dish-btn liquid-metal-amber px-3 py-1.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-md" data-design-text-token="label-md">+ 加入餐车</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Dish 3 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-panel p-3.5 rounded-md bg-light-surface-container-lowest/75 border border-light-outline-variant/60 flex gap-3.5 items-stretch">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD7XKm9apwuffOiqlZ6lwPDpSXPUCquxapdqjqaM3aSrtVWD5oo8YybSdqmvB5W67RqUB8JwpFmY5PsXfLKBt5-99xh-XI1jvyjs-XLt4BC2uhryM0iSE806gy9TOcFp-ysZJyOfEgGYuhY8Fu5Me_NjJ3MlgBxjxFs2PS1Tlg81xXCMsB62yMjIKCVNC8DwQGABbn98fAx8nZy2dIw2L-rwzP1RaJwTDKNVZZCTPwzjV34Q24a8NwbEDXjvHPd" alt="冰摇柚子气泡茶" class="w-24 h-24 rounded object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">冰摇柚子气泡茶</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-balance line-clamp-2" data-design-text-token="body-md">鲜榨香柚原浆搭配青柠气泡，清爽解腻</p>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-title-md text-light-secondary font-semibold tabular-nums" data-design-text-token="title-md">¥22.00</span>
+              <button type="button" data-price="22" class="add-dish-btn liquid-metal-amber px-3 py-1.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-md" data-design-text-token="label-md">+ 加入餐车</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Cart Dock -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 glass-panel px-gutter-md py-3 bg-light-surface-container-lowest/80 border-t border-light-outline-variant/60 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 rounded-full bg-light-surface-container-low/80 border border-light-outline-variant/70 flex items-center justify-center">
+          <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">shopping_bag</span>
+          <span id="cart-count" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-md flex items-center justify-center tabular-nums">3</span>
+        </div>
+        <div class="flex flex-col">
+          <span id="cart-total" class="font-headline text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">¥156.00</span>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">会员自动抵扣 ¥15 券</span>
+        </div>
+      </div>
+      <button data-component-id="button-accent" data-component-type="button" data-component-variant="secondary" type="button" id="checkout-btn" class="liquid-metal-amber px-5 py-2.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
+        立即点餐
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var recText = document.getElementById('ai-rec-text');
+      document.querySelectorAll('.ai-rec-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (recText) recText.textContent = btn.getAttribute('data-rec');
+        });
+      });
+
+      var count = 3;
+      var total = 156;
+      var countEl = document.getElementById('cart-count');
+      var totalEl = document.getElementById('cart-total');
+      document.querySelectorAll('.add-dish-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = Number(btn.getAttribute('data-price') || 0);
+          count += 1;
+          total += p;
+          if (countEl) countEl.textContent = String(count);
+          if (totalEl) totalEl.textContent = '¥' + total.toFixed(2);
+          btn.textContent = '已加购';
+        });
+      });
+
+      var checkoutBtn = document.getElementById('checkout-btn');
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', function () {
+          checkoutBtn.textContent = '后厨已接单';
+          checkoutBtn.disabled = true;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

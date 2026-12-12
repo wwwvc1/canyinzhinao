@@ -1,0 +1,39 @@
+[project]
+name = "catering-ops-ai"
+version = "0.1.0"
+description = "连锁餐饮门店运营智能系统（餐饮智脑 AI）— 后端网关、LangGraph Agent 与独立零信任 MCP Server"
+readme = "prd.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiomysql>=0.2.0",
+    "apscheduler>=3.10.4",
+    "bcrypt>=4.2.0",
+    "cryptography>=44.0.0",
+    "fastapi>=0.115.6",
+    "httpx>=0.28.1",
+    "langchain-core>=0.3.28",
+    "langchain-mcp-adapters>=0.1.0",
+    "langchain-openai>=0.3.0",
+    "langgraph>=0.3.0",
+    "langgraph-checkpoint-redis>=0.2.0",
+    "mcp>=1.6.0",
+    "pydantic>=2.10.3",
+    "pydantic-settings>=2.7.0",
+    "pyjwt>=2.10.1",
+    "redis>=5.2.1",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "sse-starlette>=2.2.1",
+    "uvicorn[standard]>=0.34.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.4",
+    "pytest-asyncio>=0.25.0",
+    "aiosqlite>=0.20.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
