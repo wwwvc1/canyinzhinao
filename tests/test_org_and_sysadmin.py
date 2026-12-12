@@ -430,3 +430,56 @@ async def test_sys_admin_users_toggle_audit_and_cache_refresh(
     actions = [item["action"] for item in a_resp.json()["items"]]
     assert "user_toggle_active" in actions
     assert "cache_refresh" in actions
+
+
+async def test_director_update_store_metadata_and_coordinates(
+    org_client: httpx.AsyncClient, fresh_env
+):
+    # Non-director blocked with 403
+    for bad_role in ("store_manager", "region_manager", "system_admin"):
+        r = await org_client.post(
+            "/api/v1/org/stores/S001/update",
+            headers=_auth_header(bad_role),
+            json={
+                "store_name": "非法改名",
+                "region_code": "CENTRAL",
+                "region_name": "华中大区",
+                "city": "长沙",
+                "address": "岳麓区尖山印象",
+                "latitude": 28.2282,
+                "longitude": 112.9388,
+                "status": "open",
+            },
+        )
+        assert r.status_code == 403
+
+    hq_headers = _auth_header("hq_director")
+    upd = await org_client.post(
+        "/api/v1/org/stores/S003/update",
+        headers=hq_headers,
+        json={
+            "store_name": "长沙尖山印象旗舰店",
+            "region_code": "CENTRAL",
+            "region_name": "华中大区",
+            "city": "长沙",
+            "address": "长沙市岳麓区尖山印象1号",
+            "latitude": 28.2282,
+            "longitude": 112.9388,
+            "status": "open",
+        },
+    )
+    assert upd.status_code == 200, upd.text
+    body = upd.json()
+    assert body["store_name"] == "长沙尖山印象旗舰店"
+    assert body["city"] == "长沙"
+    assert body["latitude"] == 28.2282
+    assert body["longitude"] == 112.9388
+    assert body["region_code"] == "CENTRAL"
+
+    # Verify manager title synced and audit log written
+    ov = await org_client.get("/api/v1/org/overview", headers=hq_headers)
+    assert ov.status_code == 200
+    sun_lei = next(u for u in ov.json()["staff"] if u["user_id"] == "U005")
+    assert sun_lei["title"] == "长沙尖山印象旗舰店 · 店长"
+    actions = [a["action"] for a in ov.json()["recent_audits"]]
+    assert "store_update" in actions

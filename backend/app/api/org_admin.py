@@ -17,6 +17,7 @@ router = APIRouter(prefix="/api/v1/org", tags=["org-admin"])
 
 ORG_AUDIT_ACTIONS = (
     "store_create",
+    "store_update",
     "store_transfer_manager",
     "user_promote",
     "manager_reassign_stores",
@@ -67,6 +68,40 @@ class CreateStoreRequest(BaseModel):
     @field_validator("latitude", "longitude")
     @classmethod
     def check_finite(cls, v: float) -> float:
+        if not math.isfinite(v):
+            raise ValueError("经纬度必须为有效数值")
+        return round(v, 6)
+
+
+class UpdateStoreRequest(BaseModel):
+    store_name: str = Field(min_length=2, max_length=128)
+    region_code: str = Field(min_length=2, max_length=32)
+    region_name: str = Field(min_length=2, max_length=64)
+    city: str = Field(min_length=1, max_length=64)
+    address: str = Field(min_length=2, max_length=255)
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
+    status: Literal["open", "paused", "closed"] = "open"
+
+    @field_validator("region_code")
+    @classmethod
+    def normalize_region_code(cls, v: str) -> str:
+        clean = v.strip().upper()
+        if not clean:
+            raise ValueError("大区编码不能为空")
+        return clean
+
+    @field_validator("store_name", "region_name", "city", "address")
+    @classmethod
+    def strip_update_text(cls, v: str) -> str:
+        clean = v.strip()
+        if not clean:
+            raise ValueError("字段内容不能为空")
+        return clean
+
+    @field_validator("latitude", "longitude")
+    @classmethod
+    def check_update_finite(cls, v: float) -> float:
         if not math.isfinite(v):
             raise ValueError("经纬度必须为有效数值")
         return round(v, 6)
@@ -341,6 +376,97 @@ async def create_store(
         payload = _serialize_store(new_store, users_by_id)
 
     await invalidate_store_caches(body.store_code)
+    return payload
+
+
+@router.post("/stores/{store_code}/update")
+@router.put("/stores/{store_code}")
+async def update_store(
+    store_code: str,
+    body: UpdateStoreRequest,
+    user_ctx: UserContext = Depends(require_hq_director),
+):
+    """Update store metadata (name, city, address, region, coordinates, status) and refresh map/cache."""
+    clean_store_code = store_code.strip().upper()
+    factory = get_rw_session_factory()
+    async with factory() as session:
+        store = await session.scalar(select(Store).where(Store.store_code == clean_store_code))
+        if store is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STORE_NOT_FOUND", "message": f"门店 {clean_store_code} 不存在"},
+            )
+
+        before_snapshot = {
+            "store_name": store.store_name,
+            "city": store.city,
+            "address": store.address,
+            "region_code": store.region_code,
+            "latitude": store.latitude,
+            "longitude": store.longitude,
+            "status": store.status,
+        }
+
+        region = await session.scalar(select(Region).where(Region.region_code == body.region_code))
+        if region is None:
+            region = Region(region_code=body.region_code, region_name=body.region_name)
+            session.add(region)
+            await session.flush()
+
+        store.store_name = body.store_name
+        store.region_code = region.region_code
+        store.region_name = region.region_name
+        store.city = body.city
+        store.address = body.address
+        store.latitude = body.latitude
+        store.longitude = body.longitude
+        store.status = body.status
+
+        # Keep assigned store manager's title & region synchronized
+        users_by_id: dict[str, UserAccount] = {}
+        if store.manager_user_id:
+            mgr_user = await session.scalar(
+                select(UserAccount).where(UserAccount.user_id == store.manager_user_id)
+            )
+            if mgr_user is not None:
+                mgr_user.region_code = region.region_code
+                if mgr_user.role == "store_manager":
+                    mgr_user.title = f"{store.store_name} · 店长"
+                users_by_id[mgr_user.user_id] = mgr_user
+        if store.region_manager_user_id:
+            rmgr_user = await session.scalar(
+                select(UserAccount).where(UserAccount.user_id == store.region_manager_user_id)
+            )
+            if rmgr_user is not None:
+                users_by_id[rmgr_user.user_id] = rmgr_user
+
+        _add_audit_log(
+            session,
+            user_ctx,
+            action="store_update",
+            target_type="store",
+            target_id=store.store_code,
+            summary=(
+                f"更新门店 {store.store_code}「{store.store_name}」信息"
+                f"（{store.city}，坐标 {store.latitude:.4f}, {store.longitude:.4f}）"
+            ),
+            detail_json={
+                "before": before_snapshot,
+                "after": {
+                    "store_name": store.store_name,
+                    "city": store.city,
+                    "address": store.address,
+                    "region_code": store.region_code,
+                    "latitude": store.latitude,
+                    "longitude": store.longitude,
+                    "status": store.status,
+                },
+            },
+        )
+        await session.commit()
+        payload = _serialize_store(store, users_by_id)
+
+    await invalidate_store_caches(clean_store_code)
     return payload
 
 

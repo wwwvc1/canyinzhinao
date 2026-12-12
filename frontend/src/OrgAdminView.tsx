@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardList,
   MapPin,
+  Pencil,
   Plus,
   RefreshCw,
   Store as StoreIcon,
@@ -64,6 +65,14 @@ const CITY_PRESETS: CityPreset[] = [
     sample_address: "广州市天河区天河路228号正佳广场",
   },
   {
+    city: "长沙",
+    region_code: "CENTRAL",
+    region_name: "华中大区",
+    latitude: 28.2282,
+    longitude: 112.9388,
+    sample_address: "长沙市岳麓区尖山路尖山印象",
+  },
+  {
     city: "武汉",
     region_code: "CENTRAL",
     region_name: "华中大区",
@@ -106,6 +115,7 @@ const ROLE_LABEL: Record<string, string> = {
 
 const AUDIT_LABEL: Record<string, string> = {
   store_create: "扩店新建",
+  store_update: "编辑门店",
   store_transfer_manager: "店铺移交",
   user_promote: "职级晋升",
   manager_reassign_stores: "门店划转",
@@ -124,6 +134,17 @@ export function OrgAdminView({ notify }: { notify: (s: string) => void }) {
   const [handoverStore, setHandoverStore] = useState<OrgStoreItem | null>(null);
   const [handoverManagerId, setHandoverManagerId] = useState("");
   const [handoverNote, setHandoverNote] = useState("");
+
+  // Edit store modal state
+  const [editStore, setEditStore] = useState<OrgStoreItem | null>(null);
+  const [editStoreName, setEditStoreName] = useState("");
+  const [editCity, setEditCity] = useState("");
+  const [editAddress, setEditAddress] = useState("");
+  const [editRegionCode, setEditRegionCode] = useState("");
+  const [editRegionName, setEditRegionName] = useState("");
+  const [editLatitude, setEditLatitude] = useState("");
+  const [editLongitude, setEditLongitude] = useState("");
+  const [editStatus, setEditStatus] = useState<"open" | "paused" | "closed">("open");
 
   // Expand store form state
   const [storeCode, setStoreCode] = useState("S006");
@@ -367,6 +388,61 @@ export function OrgAdminView({ notify }: { notify: (s: string) => void }) {
     }
   }
 
+  function openEditStoreModal(store: OrgStoreItem) {
+    setEditStore(store);
+    setEditStoreName(store.store_name);
+    setEditCity(store.city);
+    setEditAddress(store.address);
+    setEditRegionCode(store.region_code);
+    setEditRegionName(store.region_name);
+    setEditLatitude(String(store.latitude));
+    setEditLongitude(String(store.longitude));
+    setEditStatus(
+      store.status === "paused" || store.status === "closed"
+        ? store.status
+        : "open",
+    );
+  }
+
+  function applyEditCityPreset(preset: CityPreset) {
+    setEditCity(preset.city);
+    setEditRegionCode(preset.region_code);
+    setEditRegionName(preset.region_name);
+    setEditLatitude(String(preset.latitude));
+    setEditLongitude(String(preset.longitude));
+  }
+
+  async function submitEditStore(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editStore) return;
+    const lat = Number(editLatitude);
+    const lng = Number(editLongitude);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+      notify("请输入有效的经纬度坐标（纬度 -90~90，经度 -180~180）");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const updated = await api<OrgStoreItem>(`/org/stores/${editStore.store_code}/update`, {
+        store_name: editStoreName.trim(),
+        city: editCity.trim(),
+        address: editAddress.trim(),
+        region_code: editRegionCode.trim().toUpperCase(),
+        region_name: editRegionName.trim(),
+        latitude: lat,
+        longitude: lng,
+        status: editStatus,
+      });
+      notify(`已更新门店 ${updated.store_code}「${updated.store_name}」，全国地图点位已实时同步`);
+      setEditStore(null);
+      await loadOverview();
+    } catch (err) {
+      notify((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   function toggleCheckbox(list: string[], code: string, setter: (next: string[]) => void) {
     setter(list.includes(code) ? list.filter((c) => c !== code) : [...list, code]);
   }
@@ -534,13 +610,22 @@ export function OrgAdminView({ notify }: { notify: (s: string) => void }) {
 
               <div className="row between pt-2 border-t border-[var(--border)]">
                 <small>{s.region_code} 大区</small>
-                <button
-                  className="liquid-glass-btn text-xs py-2 px-3"
-                  onClick={() => openHandoverModal(s)}
-                >
-                  <StoreIcon size={14} />
-                  移交店长
-                </button>
+                <div className="row" style={{ gap: 8 }}>
+                  <button
+                    className="liquid-glass-btn text-xs py-2 px-3"
+                    onClick={() => openEditStoreModal(s)}
+                  >
+                    <Pencil size={13} />
+                    编辑门店
+                  </button>
+                  <button
+                    className="liquid-glass-btn text-xs py-2 px-3"
+                    onClick={() => openHandoverModal(s)}
+                  >
+                    <StoreIcon size={14} />
+                    移交店长
+                  </button>
+                </div>
               </div>
             </article>
           ))}
@@ -1006,6 +1091,118 @@ export function OrgAdminView({ notify }: { notify: (s: string) => void }) {
                 disabled={submitting || !handoverManagerId}
               >
                 {submitting ? "正在移交…" : "确认移交店铺"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Edit Store Modal */}
+      {editStore && (
+        <Modal title={`编辑门店 · ${editStore.store_code}`} onClose={() => setEditStore(null)}>
+          <form onSubmit={submitEditStore} className="space-y-4">
+            <div className="row wrap" style={{ gap: 6 }}>
+              <small style={{ color: "var(--muted)" }}>快速套用城市坐标：</small>
+              {CITY_PRESETS.map((preset) => (
+                <button
+                  key={preset.city}
+                  type="button"
+                  className="liquid-glass-btn text-xs py-1 px-2.5"
+                  onClick={() => applyEditCityPreset(preset)}
+                >
+                  {preset.city}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label>
+                门店名称
+                <input
+                  value={editStoreName}
+                  onChange={(e) => setEditStoreName(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                营业状态
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as "open" | "paused" | "closed")}
+                >
+                  <option value="open">营业中 (open)</option>
+                  <option value="paused">暂停营业 (paused)</option>
+                  <option value="closed">已闭店 (closed)</option>
+                </select>
+              </label>
+              <label>
+                所在城市
+                <input
+                  value={editCity}
+                  onChange={(e) => setEditCity(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                详细地址
+                <input
+                  value={editAddress}
+                  onChange={(e) => setEditAddress(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                大区编码
+                <input
+                  value={editRegionCode}
+                  onChange={(e) => setEditRegionCode(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                大区名称
+                <input
+                  value={editRegionName}
+                  onChange={(e) => setEditRegionName(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                纬度 (Latitude)
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={editLatitude}
+                  onChange={(e) => setEditLatitude(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                经度 (Longitude)
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={editLongitude}
+                  onChange={(e) => setEditLongitude(e.target.value)}
+                  required
+                />
+              </label>
+            </div>
+
+            <div className="row justify-end">
+              <button
+                type="button"
+                className="liquid-glass-btn"
+                onClick={() => setEditStore(null)}
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                className="liquid-metal-primary"
+                disabled={submitting}
+              >
+                {submitting ? "正在保存…" : "保存门店信息"}
               </button>
             </div>
           </form>
